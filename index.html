@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine</title>
+<style>
+body {
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  background:black;
+  font-family: "Comic Sans MS", cursive;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.card {
+  background: rgba(255,255,255,0.9);
+  padding:20px;
+  border-radius:20px;
+  text-align:center;
+  z-index:2;
+  width:300px;
+}
+
+h1 {
+  color:#ff4d6d;
+}
+
+img {
+  width:100%;
+  border-radius:15px;
+  margin-bottom:15px;
+}
+
+button {
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  font-size:16px;
+  cursor:pointer;
+  margin:10px;
+}
+
+#yesBtn { background:#ff4d6d; color:white; }
+#noBtn { background:#aaa; color:white; position:absolute; }
+
+canvas {
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card" id="card">
+  <img src="photo.jpg" alt="Her Photo">
+  <h1>Blessy, will you be my Valentine? 💖</h1>
+  <button id="yesBtn" onclick="sayYes()">Yes</button>
+  <button id="noBtn" onmouseover="moveNo()" onclick="sayNo()">No</button>
+</div>
+
+<script>
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function random(min,max){ return Math.random()*(max-min)+min; }
+
+let fireworks=[];
+
+function Firework(){
+  this.x=random(0,canvas.width);
+  this.y=canvas.height;
+  this.explodeY=random(100,canvas.height/2);
+  this.radius=2;
+}
+
+Firework.prototype.update=function(){
+  this.y-=5;
+  if(this.y<this.explodeY){
+    for(let i=0;i<30;i++){
+      fireworks.push(new Particle(this.x,this.y));
+    }
+    this.dead=true;
+  }
+};
+
+Firework.prototype.draw=function(){
+  ctx.beginPath();
+  ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+  ctx.fillStyle="white";
+  ctx.fill();
+};
+
+function Particle(x,y){
+  this.x=x;
+  this.y=y;
+  this.speed=random(1,4);
+  this.angle=random(0,Math.PI*2);
+  this.life=60;
+}
+
+Particle.prototype.update=function(){
+  this.x+=Math.cos(this.angle)*this.speed;
+  this.y+=Math.sin(this.angle)*this.speed;
+  this.life--;
+};
+
+Particle.prototype.draw=function(){
+  ctx.beginPath();
+  ctx.arc(this.x,this.y,2,0,Math.PI*2);
+  ctx.fillStyle="pink";
+  ctx.fill();
+};
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(Math.random()<0.05) fireworks.push(new Firework());
+  fireworks.forEach((f,i)=>{
+    f.update && f.update();
+    f.draw();
+    if(f.dead||f.life<=0) fireworks.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+function sayNo(){
+  alert("Come on, say yes 🥺❤️");
+}
+
+function sayYes(){
+  document.getElementById("card").innerHTML=
+  "<h1>Thank you ❤️🥰</h1><p>You made me very happy 💕</p>";
+}
+
+function moveNo(){
+  const btn=document.getElementById("noBtn");
+  btn.style.left=Math.random()*(window.innerWidth-100)+"px";
+  btn.style.top=Math.random()*(window.innerHeight-50)+"px";
+}
+</script>
+
+</body>
+</html>
